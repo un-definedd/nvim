@@ -12,7 +12,7 @@ return {
 	-- Make things transparent
 	{
 		"xiyaowong/transparent.nvim",
-		enabled = false,
+		enabled = true,
 		config = function()
 			require("transparent").setup({
 				extra_groups = {
@@ -27,6 +27,8 @@ return {
 
 			require("transparent").clear_prefix("telescope")
 			require("transparent").clear_prefix("BufferLine")
+			require("transparent").clear_prefix("TabLine")
+			require("transparent").clear_prefix("WildMenu")
 		end,
 	},
 
