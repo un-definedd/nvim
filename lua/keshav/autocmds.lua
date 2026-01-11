@@ -88,14 +88,10 @@ au("FileType", {
 	end,
 })
 
--- Disable diagnostics for Hyprland configs
+-- Disable diagnostics for .conf files
 vim.api.nvim_create_autocmd({ "BufEnter", "BufWinEnter" }, {
-	pattern = { "*.hl", "hypr*.conf" },
+	pattern = { "*.conf" },
 	callback = function(_)
 		vim.diagnostic.enable(false)
 	end,
-})
-
-vim.filetype.add({
-	pattern = { [".*/hypr/.*%.conf"] = "hyprlang" },
 })
