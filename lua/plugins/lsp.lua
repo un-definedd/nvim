@@ -19,6 +19,26 @@ return {
 			capabilities.textDocument.completion.completionItem.snippetSupport = true
 			capabilities = require("cmp_nvim_lsp").default_capabilities(capabilities)
 
+			local function has_any_executable(executables)
+				for _, exe in ipairs(executables) do
+					if vim.fn.executable(exe) == 1 then
+						return true
+					end
+				end
+				return false
+			end
+
+			local function filter_by_executable(items, executable_map)
+				local filtered = {}
+				for _, name in ipairs(items) do
+					local exes = executable_map[name]
+					if not exes or has_any_executable(exes) then
+						table.insert(filtered, name)
+					end
+				end
+				return filtered
+			end
+
 			-- mason
 			require("mason").setup({
 				ui = {
@@ -32,6 +52,23 @@ return {
 				log_level = vim.log.levels.INFO,
 				max_concurrent_installers = 4,
 			})
+
+			local server_executables = {
+				-- Go
+				gopls = { "go" },
+				-- Node-based language servers
+				bashls = { "node", "npm" },
+				cssls = { "node", "npm" },
+				html = { "node", "npm" },
+				jsonls = { "node", "npm" },
+				pyright = { "node", "npm" },
+				yamlls = { "node", "npm" },
+				ts_ls = { "node", "npm" },
+				svelte = { "node", "npm" },
+				tailwindcss = { "node", "npm" },
+				-- Fish language server
+				fish_lsp = { "fish", "node", "python", "python3" },
+			}
 
 			local servers = {
 				"bashls",
@@ -49,6 +86,8 @@ return {
 				"yamlls",
 				"fish_lsp",
 			}
+
+			servers = filter_by_executable(servers, server_executables)
 
 			local is_win = jit.os == "Windows"
 			if is_win then
@@ -150,17 +189,29 @@ return {
 				},
 			})
 
+			local tool_executables = {
+				-- Python-based tools
+				black = { "python", "python3" },
+				isort = { "python", "python3" },
+				pylint = { "python", "python3" },
+				-- Node-based tools
+				eslint_d = { "node", "npm" },
+				prettierd = { "node", "npm" },
+			}
+
 			local mason_tool_installer = require("mason-tool-installer")
+			local tools = {
+				"black",
+				"eslint_d",
+				"isort",
+				"prettierd",
+				"pylint",
+				"shellcheck",
+				"stylua",
+			}
+			tools = filter_by_executable(tools, tool_executables)
 			mason_tool_installer.setup({
-				ensure_installed = {
-					"black",
-					"eslint_d",
-					"isort",
-					"prettierd",
-					"pylint",
-					"shellcheck",
-					"stylua",
-				},
+				ensure_installed = tools,
 			})
 		end,
 	},

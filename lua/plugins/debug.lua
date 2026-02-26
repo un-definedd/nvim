@@ -25,7 +25,7 @@ return {
 			},
 			-- Toggle to see last session result. Without this, you can't see session output in case of unhandled exception.
 			{ "<F7>", dapui.toggle, desc = "Debug: See last session result." },
-			unpack(keys),
+			table.unpack(keys),
 		}
 	end,
 	config = function()

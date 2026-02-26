@@ -1,4 +1,4 @@
-require("keshav/options")
+require("keshav.options")
 
 -- Setup Lazy package manager
 local lazypath = vim.fn.stdpath("data") .. "/lazy/lazy.nvim"
@@ -51,7 +51,7 @@ require("lazy").setup("plugins", {
 	},
 })
 
-require("keshav/keymaps")
-require("keshav/autocmds")
+require("keshav.keymaps")
+require("keshav.autocmds")
 
 vim.cmd("colorscheme gruvbox-material")
