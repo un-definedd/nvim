@@ -15,6 +15,7 @@ return {
 			},
 		},
 		config = function()
+			local lspconfig = require("lspconfig")
 			local capabilities = vim.lsp.protocol.make_client_capabilities()
 			capabilities.textDocument.completion.completionItem.snippetSupport = true
 			capabilities = require("cmp_nvim_lsp").default_capabilities(capabilities)
@@ -97,28 +98,7 @@ return {
 
 			require("mason-lspconfig").setup({
 				ensure_installed = servers,
-				automatic_installation = false,
-			})
-
-			vim.lsp.config("lua_ls", {
-				settings = {
-					Lua = {
-						telemetry = { enable = false },
-						format = {
-							enable = false,
-						},
-						diagnostics = {
-							globals = { "vim" },
-						},
-						workspace = {
-							checkThirdParty = false,
-							library = {
-								[vim.fn.expand("$VIMRUNTIME/lua")] = true,
-								[vim.fn.stdpath("config") .. "/lua"] = true,
-							},
-						},
-					},
-				},
+				automatic_enable = false,
 			})
 
 			local on_attach = function(client, bufnr)
@@ -160,7 +140,39 @@ return {
 				end, {})
 			end
 
-			vim.lsp.config("fish_lsp", {
+			for _, server in ipairs(servers) do
+				if server ~= "lua_ls" and server ~= "fish_lsp" then
+					lspconfig[server].setup({
+						on_attach = on_attach,
+						capabilities = capabilities,
+					})
+				end
+			end
+
+			lspconfig.lua_ls.setup({
+				on_attach = on_attach,
+				capabilities = capabilities,
+				settings = {
+					Lua = {
+						telemetry = { enable = false },
+						format = {
+							enable = false,
+						},
+						diagnostics = {
+							globals = { "vim" },
+						},
+						workspace = {
+							checkThirdParty = false,
+							library = {
+								[vim.fn.expand("$VIMRUNTIME/lua")] = true,
+								[vim.fn.stdpath("config") .. "/lua"] = true,
+							},
+						},
+					},
+				},
+			})
+
+			lspconfig.fish_lsp.setup({
 				cmd = { "fish-lsp", "start" },
 				on_attach = on_attach,
 				capabilities = capabilities,

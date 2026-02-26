@@ -9,7 +9,8 @@ return {
 	keys = function(_, keys)
 		local dap = require("dap")
 		local dapui = require("dapui")
-		return {
+
+		local mappings = {
 			-- Basic debugging keymaps, feel free to change to your liking!
 			{ "<F5>", dap.continue, desc = "Debug: Start/Continue" },
 			{ "<F1>", dap.step_into, desc = "Debug: Step Into" },
@@ -25,8 +26,13 @@ return {
 			},
 			-- Toggle to see last session result. Without this, you can't see session output in case of unhandled exception.
 			{ "<F7>", dapui.toggle, desc = "Debug: See last session result." },
-			table.unpack(keys),
 		}
+
+		for _, key in ipairs(keys or {}) do
+			table.insert(mappings, key)
+		end
+
+		return mappings
 	end,
 	config = function()
 		local dap = require("dap")
