@@ -57,6 +57,8 @@ return {
 			local server_executables = {
 				-- Go
 				gopls = { "go" },
+				-- C/C++
+				clangd = { "clangd" },
 				-- Node-based language servers
 				bashls = { "node", "npm" },
 				cssls = { "node", "npm" },
@@ -67,8 +69,8 @@ return {
 				ts_ls = { "node", "npm" },
 				svelte = { "node", "npm" },
 				tailwindcss = { "node", "npm" },
-				-- Fish language server
-				fish_lsp = { "fish", "node", "python", "python3" },
+				-- Fish language server (requires npm in practice)
+				fish_lsp = { "npm" },
 			}
 
 			local servers = {

@@ -11,7 +11,9 @@ return {
 				autopairs = {
 					enable = true,
 				},
-				ignore_install = {},
+				-- Skip managing the Lua parser; modern Neovim ships it built-in,
+				-- and older nvim-treesitter versions can fail updating it.
+				ignore_install = { "lua" },
 				modules = {},
 				indent = { enable = true },
 				ensure_installed = {
