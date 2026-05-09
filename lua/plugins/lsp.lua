@@ -15,7 +15,6 @@ return {
 			},
 		},
 		config = function()
-			local lspconfig = require("lspconfig")
 			local capabilities = vim.lsp.protocol.make_client_capabilities()
 			capabilities.textDocument.completion.completionItem.snippetSupport = true
 			capabilities = require("cmp_nvim_lsp").default_capabilities(capabilities)
@@ -144,14 +143,14 @@ return {
 
 			for _, server in ipairs(servers) do
 				if server ~= "lua_ls" and server ~= "fish_lsp" then
-					lspconfig[server].setup({
+					vim.lsp.config(server, {
 						on_attach = on_attach,
 						capabilities = capabilities,
 					})
 				end
 			end
 
-			lspconfig.lua_ls.setup({
+			vim.lsp.config("lua_ls", {
 				on_attach = on_attach,
 				capabilities = capabilities,
 				settings = {
@@ -174,7 +173,7 @@ return {
 				},
 			})
 
-			lspconfig.fish_lsp.setup({
+			vim.lsp.config("fish_lsp", {
 				cmd = { "fish-lsp", "start" },
 				on_attach = on_attach,
 				capabilities = capabilities,
