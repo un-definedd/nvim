@@ -1,10 +1,23 @@
 return {
 	{
-		"mason-org/mason-lspconfig.nvim",
+		"neovim/nvim-lspconfig",
 		opts = {},
 		dependencies = {
 			{ "mason-org/mason.nvim", opts = {} },
-			"neovim/nvim-lspconfig",
+			"mason-org/mason-lspconfig.nvim",
+			{
+				-- `lazydev` configures Lua LSP for your Neovim config, runtime and plugins
+				-- used for completion, annotations and signatures of Neovim apis
+				"folke/lazydev.nvim",
+				ft = "lua",
+				opts = {
+					library = {
+						-- Load luvit types when the `vim.uv` word is found
+						{ path = "luvit-meta/library", words = { "vim%.uv" } },
+						{ path = "/usr/share/awesome/lib/", words = { "awesome" } },
+					},
+				},
+			},
 			"WhoIsSethDaniel/mason-tool-installer.nvim",
 			{
 				"ray-x/lsp_signature.nvim", -- Show function signature when you type
@@ -17,7 +30,9 @@ return {
 		config = function()
 			local capabilities = vim.lsp.protocol.make_client_capabilities()
 			capabilities.textDocument.completion.completionItem.snippetSupport = true
-			capabilities = require("cmp_nvim_lsp").default_capabilities(capabilities)
+			if pcall(require, "cmp_nvim_lsp") then
+				capabilities = require("cmp_nvim_lsp").default_capabilities()
+			end
 
 			local function has_any_executable(executables)
 				for _, exe in ipairs(executables) do
@@ -142,42 +157,12 @@ return {
 			end
 
 			for _, server in ipairs(servers) do
-				if server ~= "lua_ls" and server ~= "fish_lsp" then
-					vim.lsp.config(server, {
-						on_attach = on_attach,
-						capabilities = capabilities,
-					})
-				end
+				vim.lsp.config(server, {
+					on_attach = on_attach,
+					capabilities = capabilities,
+				})
+				vim.lsp.enable(server)
 			end
-
-			vim.lsp.config("lua_ls", {
-				on_attach = on_attach,
-				capabilities = capabilities,
-				settings = {
-					Lua = {
-						telemetry = { enable = false },
-						format = {
-							enable = false,
-						},
-						diagnostics = {
-							globals = { "vim" },
-						},
-						workspace = {
-							checkThirdParty = false,
-							library = {
-								[vim.fn.expand("$VIMRUNTIME/lua")] = true,
-								[vim.fn.stdpath("config") .. "/lua"] = true,
-							},
-						},
-					},
-				},
-			})
-
-			vim.lsp.config("fish_lsp", {
-				cmd = { "fish-lsp", "start" },
-				on_attach = on_attach,
-				capabilities = capabilities,
-			})
 
 			vim.diagnostic.config({
 				virtual_text = true,
