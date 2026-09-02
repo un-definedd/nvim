@@ -1,21 +1,25 @@
+local function smart_split(action)
+	return function()
+		require("smart-splits")[action]()
+	end
+end
+
 return {
 	{
-		"mrjones2014/smart-splits.nvim", -- Navigate between splits (mainly for wezterm, and tmux)
+		"mrjones2014/smart-splits.nvim", -- Navigate between Neovim and terminal panes
+		lazy = false,
+		keys = {
+			{ "<C-h>", smart_split("move_cursor_left"), desc = "Move to left split" },
+			{ "<C-j>", smart_split("move_cursor_down"), desc = "Move to lower split" },
+			{ "<C-k>", smart_split("move_cursor_up"), desc = "Move to upper split" },
+			{ "<C-l>", smart_split("move_cursor_right"), desc = "Move to right split" },
+			{ "<S-Left>", smart_split("resize_left"), desc = "Resize split left" },
+			{ "<S-Down>", smart_split("resize_down"), desc = "Resize split down" },
+			{ "<S-Up>", smart_split("resize_up"), desc = "Resize split up" },
+			{ "<S-Right>", smart_split("resize_right"), desc = "Resize split right" },
+		},
 		config = function()
-			local nmap = require("keshav.keymaps").nmap
-			local ss = require("smart-splits")
-			ss.setup({})
-
-			-- Navigate splits
-			nmap("<C-h>", ss.move_cursor_left)
-			nmap("<C-j>", ss.move_cursor_down)
-			nmap("<C-k>", ss.move_cursor_up)
-			nmap("<C-l>", ss.move_cursor_right)
-			-- Resize splits
-			nmap("<S-Left>", ss.resize_left)
-			nmap("<S-Down>", ss.resize_down)
-			nmap("<S-Up>", ss.resize_up)
-			nmap("<S-Right>", ss.resize_right)
+			require("smart-splits").setup({})
 		end,
 	},
 }

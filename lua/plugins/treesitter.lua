@@ -2,7 +2,7 @@ return {
 	{
 		"nvim-treesitter/nvim-treesitter", -- Syntax highlighting and much more
 		build = ":TSUpdate",
-		event = { "BufReadPre", "BufNewFile" },
+		lazy = false,
 		config = function()
 			require("nvim-treesitter").setup({
 				auto_install = true,

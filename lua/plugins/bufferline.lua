@@ -1,6 +1,7 @@
 return {
 	{
 		"akinsho/bufferline.nvim",
+		event = { "BufReadPost", "BufNewFile" },
 		config = function()
 			local bufferline = require("bufferline")
 			local keys = require("keshav.keymaps")

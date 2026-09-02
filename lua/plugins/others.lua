@@ -1,26 +1,30 @@
 return {
-	"ThePrimeagen/vim-be-good", -- Get good at vim. Duh!
-	"folke/zen-mode.nvim", -- Zen mode
-	"mg979/vim-visual-multi", -- Better multi line editing
+	{ "ThePrimeagen/vim-be-good", cmd = "VimBeGood" },
+	{ "folke/zen-mode.nvim", cmd = "ZenMode" },
+	{
+		"mg979/vim-visual-multi",
+		event = { "BufReadPost", "BufNewFile" },
+		init = function()
+			vim.g.VM_maps = { ["I BS"] = "" }
+		end,
+	},
 	"nvim-lua/plenary.nvim", -- dependency for many plugins
-	"tpope/vim-repeat", -- Better repeat motions
-	"tpope/vim-sleuth", -- Set buffer options automatically
-	"wellle/targets.vim", -- Additional text objects
-	"famiu/bufdelete.nvim", -- Delete buffers peacefully
+	{ "tpope/vim-repeat", event = { "BufReadPost", "BufNewFile" } },
+	{ "tpope/vim-sleuth", event = { "BufReadPost", "BufNewFile" } },
+	{ "wellle/targets.vim", event = { "BufReadPost", "BufNewFile" } },
+	{
+		"famiu/bufdelete.nvim",
+		cmd = { "Bdelete", "Bwipeout" },
+		keys = {
+			{ "<leader>q", "<cmd>Bdelete<cr>", desc = "Close current buffer" },
+		},
+	},
 
 	-- Sync-edit html/jsx tags
 	{
 		"windwp/nvim-ts-autotag",
+		event = { "BufReadPost", "BufNewFile" },
 		opts = {},
-	},
-
-	-- Highlight line indents
-	{
-		"lukas-reineke/indent-blankline.nvim",
-		main = "ibl",
-		opts = {},
-		event = { "BufReadPre", "BufNewFile" },
-		enabled = false,
 	},
 
 	-- Comment stuff in jsx/tsx correctly
@@ -30,14 +34,15 @@ return {
 	{ "kylechui/nvim-surround", event = "VeryLazy", opts = {} },
 
 	-- Dashboard
-	{ "mhinz/vim-startify", lazy = false },
+	{ "mhinz/vim-startify", cmd = "Startify" },
 
 	-- Smart comments
-	{ "numToStr/Comment.nvim", opts = {} },
+	{ "numToStr/Comment.nvim", event = { "BufReadPost", "BufNewFile" }, opts = {} },
 
 	-- Better inc/dec using C-a and C-x
 	{
 		"nat-418/boole.nvim",
+		event = { "BufReadPost", "BufNewFile" },
 		opts = {
 			mappings = {
 				increment = "<C-a>",
@@ -49,7 +54,11 @@ return {
 	-- View nicer diagnostics
 	{
 		"folke/trouble.nvim",
-		cmd = "TroubleToggle",
+		cmd = { "Trouble", "TroubleToggle" },
+		keys = {
+			{ "<leader>od", "<cmd>Trouble diagnostics<cr>", desc = "Open diagnostics" },
+			{ "<leader>st", "<cmd>Trouble<cr>", desc = "Trouble menu" },
+		},
 		opts = {
 			height = 5,
 			padding = false,
@@ -59,6 +68,7 @@ return {
 	-- Highlight todos and other markers
 	{
 		"folke/todo-comments.nvim",
+		event = { "BufReadPost", "BufNewFile" },
 		opts = {
 			colors = {
 				error = { "DiagnosticError", "ErrorMsg", "#EA6962" },
@@ -69,14 +79,5 @@ return {
 				test = { "Identifier", "#E78A4E" },
 			},
 		},
-	},
-
-	{
-		"iamcco/markdown-preview.nvim",
-		cmd = { "MarkdownPreviewToggle", "MarkdownPreview", "MarkdownPreviewStop" },
-		ft = { "markdown" },
-		build = function()
-			vim.fn["mkdp#util#install"]()
-		end,
 	},
 }

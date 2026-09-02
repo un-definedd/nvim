@@ -56,20 +56,6 @@ au("BufEnter", {
 	group = opt_group,
 })
 
--- open telescope on startup (Only works when netrw and nvim-tree is disabled)
-local ts_group = augroup("telescope")
-au("VimEnter", {
-	callback = function()
-		local bufferPath = vim.fn.expand("%:p")
-		if vim.fn.isdirectory(bufferPath) ~= 0 then
-			local ts_builtin = require("telescope.builtin")
-			vim.api.nvim_buf_delete(0, { force = true })
-			ts_builtin.find_files()
-		end
-	end,
-	group = ts_group,
-})
-
 -- Trim extra stuff
 au({ "BufWritePre" }, {
 	group = augroup("remove"),

@@ -1,9 +1,9 @@
 return {
 	{
 		"kevinhwang91/nvim-ufo", -- Better code folds
+		event = { "BufReadPost", "BufNewFile" },
 		dependencies = {
 			"kevinhwang91/promise-async",
-			"luukvbaal/statuscol.nvim",
 		},
 		config = function()
 			local handler = function(virtText, lnum, endLnum, width, truncate)

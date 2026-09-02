@@ -1,18 +1,36 @@
 return {
 	{
 		"neovim/nvim-lspconfig",
-		opts = {},
+		ft = {
+			"bash",
+			"c",
+			"cpp",
+			"css",
+			"fish",
+			"go",
+			"html",
+			"java",
+			"javascript",
+			"javascriptreact",
+			"json",
+			"lua",
+			"powershell",
+			"python",
+			"rust",
+			"svelte",
+			"typescript",
+			"typescriptreact",
+			"yaml",
+		},
+		cmd = { "LspInfo", "LspStart", "LspStop", "LspRestart" },
 		dependencies = {
-			{ "mason-org/mason.nvim", opts = {} },
+			{ "mason-org/mason.nvim", cmd = "Mason", opts = {} },
 			"mason-org/mason-lspconfig.nvim",
 			{
-				-- `lazydev` configures Lua LSP for your Neovim config, runtime and plugins
-				-- used for completion, annotations and signatures of Neovim apis
 				"folke/lazydev.nvim",
 				ft = "lua",
 				opts = {
 					library = {
-						-- Load luvit types when the `vim.uv` word is found
 						{ path = "luvit-meta/library", words = { "vim%.uv" } },
 						{ path = "/usr/share/awesome/lib/", words = { "awesome" } },
 					},
@@ -20,19 +38,13 @@ return {
 			},
 			"WhoIsSethDaniel/mason-tool-installer.nvim",
 			{
-				"ray-x/lsp_signature.nvim", -- Show function signature when you type
-				event = "VeryLazy",
-				config = function(_, opts)
-					require("lsp_signature").setup(opts)
-				end,
+				"ray-x/lsp_signature.nvim",
+				event = "LspAttach",
+				opts = {},
 			},
 		},
 		config = function()
-			local capabilities = vim.lsp.protocol.make_client_capabilities()
-			capabilities.textDocument.completion.completionItem.snippetSupport = true
-			if pcall(require, "cmp_nvim_lsp") then
-				capabilities = require("cmp_nvim_lsp").default_capabilities()
-			end
+			local lsp = require("keshav.lsp")
 
 			local function has_any_executable(executables)
 				for _, exe in ipairs(executables) do
@@ -54,7 +66,6 @@ return {
 				return filtered
 			end
 
-			-- mason
 			require("mason").setup({
 				ui = {
 					border = "none",
@@ -69,11 +80,8 @@ return {
 			})
 
 			local server_executables = {
-				-- Go
 				gopls = { "go" },
-				-- C/C++
 				clangd = { "clangd" },
-				-- Node-based language servers
 				bashls = { "node", "npm" },
 				cssls = { "node", "npm" },
 				html = { "node", "npm" },
@@ -83,7 +91,6 @@ return {
 				ts_ls = { "node", "npm" },
 				svelte = { "node", "npm" },
 				tailwindcss = { "node", "npm" },
-				-- Fish language server (requires npm in practice)
 				fish_lsp = { "npm" },
 			}
 
@@ -106,10 +113,14 @@ return {
 
 			servers = filter_by_executable(servers, server_executables)
 
-			local is_win = jit.os == "Windows"
-			if is_win then
+			if jit.os == "Windows" then
 				table.insert(servers, "powershell_es")
-				table.remove(servers, 1) -- remove bash lsp in windows
+				for index, server in ipairs(servers) do
+					if server == "bashls" then
+						table.remove(servers, index)
+						break
+					end
+				end
 			end
 
 			require("mason-lspconfig").setup({
@@ -117,49 +128,10 @@ return {
 				automatic_enable = false,
 			})
 
-			local on_attach = function(client, bufnr)
-				if client.name == "ts_ls" then
-					client.server_capabilities.documentFormattingProvider = false
-				end
-
-				if client.name == "sumneko_lua" then
-					client.server_capabilities.documentFormattingProvider = false
-				end
-
-				local bufmap = function(keys, func)
-					vim.keymap.set("n", keys, func, { buffer = bufnr, silent = true })
-				end
-
-				local builtins = require("telescope.builtin")
-
-				bufmap("<leader>r", vim.lsp.buf.rename)
-				bufmap("<leader>ca", vim.lsp.buf.code_action)
-
-				bufmap("gd", vim.lsp.buf.definition)
-				bufmap("gD", vim.lsp.buf.declaration)
-				bufmap("gI", vim.lsp.buf.implementation)
-				bufmap("<leader>D", vim.lsp.buf.type_definition)
-				bufmap("gr", builtins.lsp_references)
-				bufmap("<leader>lr", vim.lsp.buf.references)
-				bufmap("<leader>ld", vim.diagnostic.open_float)
-				bufmap("<leader>lf", function()
-					vim.lsp.buf.format({ async = true })
-				end)
-				bufmap("<leader>li", "<cmd>LspInfo<cr>")
-				bufmap("<leader>lq", vim.diagnostic.setloclist)
-				bufmap("<leader>ls", vim.lsp.buf.signature_help)
-
-				bufmap("K", vim.lsp.buf.hover)
-
-				vim.api.nvim_buf_create_user_command(bufnr, "Format", function(_)
-					vim.lsp.buf.format()
-				end, {})
-			end
-
 			for _, server in ipairs(servers) do
 				vim.lsp.config(server, {
-					on_attach = on_attach,
-					capabilities = capabilities,
+					on_attach = lsp.on_attach,
+					capabilities = lsp.capabilities(),
 				})
 				vim.lsp.enable(server)
 			end
@@ -188,16 +160,12 @@ return {
 			})
 
 			local tool_executables = {
-				-- Python-based tools
 				black = { "python", "python3" },
 				isort = { "python", "python3" },
 				pylint = { "python", "python3" },
-				-- Node-based tools
 				eslint_d = { "node", "npm" },
 				prettierd = { "node", "npm" },
 			}
-
-			local mason_tool_installer = require("mason-tool-installer")
 			local tools = {
 				"black",
 				"eslint_d",
@@ -207,9 +175,9 @@ return {
 				"shellcheck",
 				"stylua",
 			}
-			tools = filter_by_executable(tools, tool_executables)
-			mason_tool_installer.setup({
-				ensure_installed = tools,
+
+			require("mason-tool-installer").setup({
+				ensure_installed = filter_by_executable(tools, tool_executables),
 			})
 		end,
 	},

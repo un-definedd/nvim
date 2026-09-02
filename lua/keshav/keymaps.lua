@@ -19,11 +19,6 @@ local function imap(key, map)
 	keymap("i", key, map, opts)
 end
 
--- Fix bug with  vim-visual-multi
-vim.g.VM_maps = {
-	["I BS"] = "", -- disable backspace mapping
-}
-
 -- move lines up and down
 vmap("J", ":m '>+1<CR>gv=gv")
 vmap("K", ":m '<-2<CR>gv=gv")
@@ -92,8 +87,6 @@ keymap({ "n", "v", "x", "o" }, "gl", "$", opts)
 
 -- quit
 nmap("<C-q>", ":qa!<CR>")
--- Close  current buffer
-lnmap("q", ":Bdelete<CR>")
 lnmap("Q", ":q<CR>")
 
 -- Make current file executable
@@ -105,19 +98,16 @@ vmap("f", ":'<,'>!sort<CR>")
 lnmap("v", ":vsp<CR>")
 lnmap("V", ":sp<CR>")
 
---  Diagnostics
-lnmap("od", ":Trouble diagnostics<CR>") -- open diagnostics
-lnmap("st", ":Trouble<CR>") -- Trouble menu
-
 -- save without formatting
 lnmap("W", ":noautocmd w<CR>")
 
--- Lazy Git
-lnmap("gg", ":lua _LAZYGIT_TOGGLE()<CR>")
-
 -- Traverse diagnostics
-nmap("[d", vim.diagnostic.goto_next)
-nmap("]d", vim.diagnostic.goto_prev)
+nmap("[d", function()
+	vim.diagnostic.jump({ count = 1, float = true })
+end)
+nmap("]d", function()
+	vim.diagnostic.jump({ count = -1, float = true })
+end)
 
 utils.keymap = keymap
 utils.opts = opts

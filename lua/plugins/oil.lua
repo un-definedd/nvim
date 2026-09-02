@@ -1,6 +1,10 @@
 return {
 	{
 		"stevearc/oil.nvim",
+		cmd = "Oil",
+		keys = {
+			{ "<leader>-", "<cmd>Oil --float<cr>", desc = "Open parent directory" },
+		},
 		dependencies = { "nvim-tree/nvim-web-devicons" },
 		config = function()
 			require("oil").setup({
@@ -16,12 +20,6 @@ return {
 					show_hidden = true,
 				},
 			})
-
-			-- Open parent directory in current window
-			vim.keymap.set("n", "<leader>e", "<CMD>Oil<CR>", { desc = "Open parent directory" })
-
-			-- Open parent directory in floating window
-			vim.keymap.set("n", "<leader>-", require("oil").toggle_float)
 		end,
 	},
 }

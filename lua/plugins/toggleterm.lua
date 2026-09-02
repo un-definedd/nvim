@@ -1,6 +1,19 @@
+local lazygit
+
 return {
 	{
 		"akinsho/toggleterm.nvim", -- Open terminals inside nvim
+		cmd = { "ToggleTerm", "TermExec" },
+		keys = {
+			{ "<C-t>", "<cmd>ToggleTerm<cr>", desc = "Toggle terminal" },
+			{
+				"<leader>gg",
+				function()
+					lazygit:toggle()
+				end,
+				desc = "Lazygit",
+			},
+		},
 		config = function()
 			local toggleterm = require("toggleterm")
 
@@ -19,7 +32,7 @@ return {
 			})
 
 			local Terminal = require("toggleterm.terminal").Terminal
-			local lazygit = Terminal:new({
+			lazygit = Terminal:new({
 				cmd = "lazygit",
 				hidden = true,
 				float_opts = {
@@ -29,10 +42,6 @@ return {
 					winblend = 0,
 				},
 			})
-
-			function _LAZYGIT_TOGGLE()
-				lazygit:toggle()
-			end
 		end,
 	},
 }

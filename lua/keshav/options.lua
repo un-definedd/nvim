@@ -14,15 +14,36 @@ if fn.executable("rg") then
 end
 
 -- Set shell based on OS
-local is_win = vim.loop.os_uname().sysname:find("Windows") and true or false
+local is_win = (vim.uv or vim.loop).os_uname().sysname:find("Windows") ~= nil
 if is_win then
-	vim.opt.shell = vim.fn.executable("pwsh") and "pwsh" or "powershell"
-	vim.opt.shellcmdflag =
-		"-NoLogo -ExecutionPolicy RemoteSigned -Command [Console]::InputEncoding=[Console]::OutputEncoding=[System.Text.Encoding]::UTF8;"
-	vim.opt.shellredir = "-RedirectStandardOutput %s -NoNewWindow -Wait"
-	vim.opt.shellpipe = "2>&1 | Out-File -Encoding UTF8 %s; exit $LastExitCode"
-	vim.opt.shellquote = ""
-	vim.opt.shellxquote = ""
+	local shell
+	for _, executable in ipairs({ "nu", "pwsh", "powershell" }) do
+		if vim.fn.executable(executable) == 1 then
+			shell = executable
+			break
+		end
+	end
+
+	if shell then
+		vim.opt.shell = shell
+		vim.opt.shellquote = ""
+		vim.opt.shellxquote = ""
+
+		if shell == "nu" then
+			vim.opt.shellcmdflag = "-c"
+			vim.opt.shellredir = "out+err> %s"
+			vim.opt.shellpipe = "out+err> %s"
+		else
+			vim.opt.shelltemp = false
+			vim.opt.shellcmdflag =
+				"-NoLogo -NoProfile -ExecutionPolicy RemoteSigned -Command [Console]::InputEncoding=[Console]::OutputEncoding=[System.Text.UTF8Encoding]::new();$PSDefaultParameterValues['Out-File:Encoding']='utf8';"
+			if shell == "pwsh" then
+				vim.opt.shellcmdflag:append("$PSStyle.OutputRendering='PlainText';")
+			end
+			vim.opt.shellredir = "> %s 2>&1"
+			vim.opt.shellpipe = "> %s 2>&1"
+		end
+	end
 else
 	vim.opt.shell = os.getenv("SHELL") or "fish"
 end

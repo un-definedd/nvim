@@ -1,6 +1,37 @@
 return {
 	{
 		"nvim-telescope/telescope.nvim",
+		cmd = "Telescope",
+		keys = {
+			{ "<leader>gf", "<cmd>Telescope git_files<cr>", desc = "Git files" },
+			{ "<leader>sf", "<cmd>Telescope find_files<cr>", desc = "Find files" },
+			{ "<leader>sh", "<cmd>Telescope help_tags<cr>", desc = "Help tags" },
+			{ "<leader>sg", "<cmd>Telescope live_grep<cr>", desc = "Live grep" },
+			{ "<leader>sd", "<cmd>Telescope diagnostics<cr>", desc = "Diagnostics" },
+			{ "<leader>sb", "<cmd>Telescope git_branches<cr>", desc = "Git branches" },
+			{ "<leader>ss", "<cmd>Telescope colorscheme<cr>", desc = "Colorschemes" },
+			{
+				"<leader>sv",
+				"<cmd>Telescope lsp_dynamic_workspace_symbols<cr>",
+				desc = "Workspace symbols",
+			},
+			{
+				"<leader>sc",
+				function()
+					require("telescope.builtin").find_files({ cwd = vim.fn.stdpath("config") })
+				end,
+				desc = "Search Neovim config",
+			},
+			{
+				"<leader>/",
+				function()
+					require("telescope.builtin").current_buffer_fuzzy_find(
+						require("telescope.themes").get_dropdown({ previewer = false })
+					)
+				end,
+				desc = "Search current buffer",
+			},
+		},
 		dependencies = {
 			{
 				"nvim-telescope/telescope-fzf-native.nvim",
@@ -65,26 +96,6 @@ return {
 
 			telescope.load_extension("fzf")
 			telescope.load_extension("ui-select")
-
-			local lnmap = require("keshav.keymaps").lnmap
-			local builtins = require("telescope.builtin")
-
-			lnmap("gf", builtins.git_files)
-			lnmap("sf", builtins.find_files)
-			lnmap("sh", builtins.help_tags)
-			lnmap("sg", builtins.live_grep)
-			lnmap("sd", builtins.diagnostics)
-			lnmap("sb", builtins.git_branches)
-			lnmap("ss", builtins.colorscheme)
-			lnmap("sv", builtins.lsp_dynamic_workspace_symbols)
-			lnmap("sc", function()
-				builtins.find_files({ cmd = vim.fn.stdpath("config") })
-			end)
-			lnmap("/", function()
-				builtins.current_buffer_fuzzy_find(require("telescope.themes").get_dropdown({
-					previewer = false,
-				}))
-			end)
 		end,
 	},
 }

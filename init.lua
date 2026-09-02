@@ -16,8 +16,7 @@ vim.opt.rtp:prepend(lazypath)
 
 require("lazy").setup("plugins", {
 	defaults = {
-		lazy = false,
-		event = "VeryLazy",
+		lazy = true,
 	},
 	ui = {
 		size = { width = 0.8, height = 0.8 },
