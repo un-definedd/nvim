@@ -1,22 +1,17 @@
-local function work_jdk(version)
+local function work_jdk_21()
 	local win_user = vim.env.NVIM_WIN_USER
 	if not win_user or win_user == "" then
 		return nil
 	end
 
-	return ("C:/Users/%s/tools/java/jdk-%s"):format(win_user, version)
-end
+	local path = vim.env.NVIM_JDK_21
+	if not path or path == "" then
+		path = ("C:/Users/%s/tools/java/jdk-21"):format(win_user)
+	end
 
-local jdk_11 = vim.env.NVIM_JDK_11 or work_jdk("11")
-local jdk_21 = vim.env.NVIM_JDK_21 or work_jdk("21")
-
-local function existing_path(path)
 	local uv = vim.uv or vim.loop
-	return path and path ~= "" and uv.fs_stat(path) and path or nil
+	return uv.fs_stat(path) and path or nil
 end
-
-jdk_11 = existing_path(jdk_11)
-jdk_21 = existing_path(jdk_21)
 
 local function java_mappings(bufnr)
 	local function map(lhs, rhs, desc)
@@ -41,7 +36,7 @@ end
 return {
 	{
 		"JavaHello/spring-boot.nvim",
-		enabled = false,
+		enabled = true,
 	},
 	{
 		"nvim-java/nvim-java",
@@ -51,6 +46,7 @@ return {
 			"mfussenegger/nvim-dap",
 		},
 		config = function()
+			local jdk_21 = work_jdk_21()
 			local java_opts = {
 				jdtls = { auto_install = true },
 				lombok = { enable = true, auto_install = true },
@@ -67,41 +63,14 @@ return {
 				},
 			}
 
-			java_opts.jdk = {
-				auto_install = false,
-				path = jdk_21,
-			}
-
-			local previous_java_home = vim.env.JAVA_HOME
 			if jdk_21 then
-				vim.env.JAVA_HOME = jdk_21
+				java_opts.jdk = {
+					auto_install = false,
+					path = jdk_21,
+				}
 			end
 
-			local ok, setup_error = xpcall(function()
-				require("java").setup(java_opts)
-			end, debug.traceback)
-
-			if jdk_21 then
-				vim.env.JAVA_HOME = previous_java_home
-			end
-			if not ok then
-				error(setup_error)
-			end
-
-			local runtimes = {}
-			if jdk_11 then
-				table.insert(runtimes, { name = "JavaSE-11", path = jdk_11, default = true })
-			end
-			if jdk_21 then
-				table.insert(runtimes, { name = "JavaSE-21", path = jdk_21, default = not jdk_11 })
-			end
-
-			local java_settings = {
-				updateBuildConfiguration = "interactive",
-			}
-			if #runtimes > 0 then
-				java_settings.runtimes = runtimes
-			end
+			require("java").setup(java_opts)
 
 			local lsp = require("keshav.lsp")
 			vim.lsp.config("jdtls", {
@@ -112,7 +81,9 @@ return {
 				end,
 				settings = {
 					java = {
-						configuration = java_settings,
+						configuration = {
+							updateBuildConfiguration = "interactive",
+						},
 						eclipse = { downloadSources = true },
 						maven = { downloadSources = true },
 						signatureHelp = { enabled = true },

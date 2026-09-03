@@ -29,9 +29,27 @@ return {
 			},
 		},
 		opts = {
+			dashboard = {
+				enabled = true,
+				preset = {
+					header = "NVIM",
+					keys = {
+						{ key = "n", desc = "New file", action = ":ene | startinsert" },
+						{ key = "f", desc = "Find file", action = ":lua Snacks.dashboard.pick('files')" },
+						{ key = "g", desc = "Find text", action = ":lua Snacks.dashboard.pick('live_grep')" },
+						{ key = "r", desc = "Recent files", action = ":lua Snacks.dashboard.pick('oldfiles')" },
+						{ key = "e", desc = "Explorer", action = ":lua Snacks.explorer()" },
+						{ key = "q", desc = "Quit", action = ":qa" },
+					},
+				},
+				sections = {
+					{ section = "header" },
+					{ section = "keys", gap = 1 },
+				},
+			},
 			explorer = {
 				enabled = true,
-				replace_netrw = false,
+				replace_netrw = true,
 			},
 			notifier = { enabled = false },
 			picker = {
