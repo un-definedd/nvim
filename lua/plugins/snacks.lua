@@ -54,6 +54,8 @@ return {
 			notifier = { enabled = false },
 			picker = {
 				enabled = true,
+				hidden = true,
+				ignored = true,
 				actions = {
 					force_quit = function()
 						vim.cmd("qa!")
