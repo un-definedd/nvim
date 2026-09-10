@@ -36,10 +36,11 @@ end
 return {
 	{
 		"JavaHello/spring-boot.nvim",
-		enabled = true,
+		enabled = false,
 	},
 	{
 		"nvim-java/nvim-java",
+		enabled = false,
 		ft = "java",
 		dependencies = {
 			"MunifTanjim/nui.nvim",
