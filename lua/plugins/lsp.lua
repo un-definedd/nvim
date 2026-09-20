@@ -160,18 +160,13 @@ return {
 			})
 
 			local tool_executables = {
-				black = { "python", "python3" },
-				isort = { "python", "python3" },
-				pylint = { "python", "python3" },
 				eslint_d = { "node", "npm" },
 				prettierd = { "node", "npm" },
 			}
 			local tools = {
-				"black",
 				"eslint_d",
-				"isort",
 				"prettierd",
-				"pylint",
+				"ruff",
 				"shellcheck",
 				"stylua",
 			}

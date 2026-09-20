@@ -19,7 +19,7 @@ return {
 				graphql = { "prettierd" },
 				liquid = { "prettierd" },
 				lua = { "stylua" },
-				python = { "isort", "black" },
+				python = { "ruff_format" },
 			},
 			format_on_save = {
 				lsp_fallback = true,
