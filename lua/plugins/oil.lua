@@ -1,8 +1,9 @@
 return {
 	{
 		"stevearc/oil.nvim",
-		cmd = "Oil",
+		lazy = false, -- needed to replace netrw when opening directories
 		keys = {
+			{ "<leader>e", "<cmd>Oil --float<cr>", desc = "File explorer" },
 			{ "<leader>-", "<cmd>Oil --float<cr>", desc = "Open parent directory" },
 		},
 		dependencies = { "nvim-tree/nvim-web-devicons" },

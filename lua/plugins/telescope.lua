@@ -43,15 +43,6 @@ return {
 			local telescope = require("telescope")
 			local actions = require("telescope.actions")
 
-			local function selection_window()
-				for _, explorer in ipairs(Snacks.picker.get({ source = "explorer" })) do
-					if explorer:is_focused() and vim.api.nvim_win_is_valid(explorer.main) then
-						return explorer.main
-					end
-				end
-				return 0
-			end
-
 			local function include_hidden()
 				return { "--hidden", "--glob", "!**/.git/*" }
 			end
@@ -59,7 +50,6 @@ return {
 			telescope.setup({
 				defaults = {
 					file_ignore_patterns = { "node_modules", ".git" },
-					get_selection_window = selection_window,
 					-- smart_case = true,
 				},
 				pickers = {
