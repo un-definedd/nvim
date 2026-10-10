@@ -13,7 +13,7 @@ return {
 		lazy = false,
 		opts = {
 			options = {
-				theme = "auto",
+				theme = "auto_transparent",
 				icons_enabled = false,
 				component_separators = "",
 				section_separators = "",
