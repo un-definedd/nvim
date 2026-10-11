@@ -1,6 +1,5 @@
 return {
 	{ "ThePrimeagen/vim-be-good", cmd = "VimBeGood" },
-	{ "folke/zen-mode.nvim", cmd = "ZenMode" },
 	{
 		"mg979/vim-visual-multi",
 		event = { "BufReadPost", "BufNewFile" },
@@ -12,13 +11,6 @@ return {
 	{ "tpope/vim-repeat", event = { "BufReadPost", "BufNewFile" } },
 	{ "tpope/vim-sleuth", event = { "BufReadPost", "BufNewFile" } },
 	{ "wellle/targets.vim", event = { "BufReadPost", "BufNewFile" } },
-	{
-		"famiu/bufdelete.nvim",
-		cmd = { "Bdelete", "Bwipeout" },
-		keys = {
-			{ "<leader>q", "<cmd>Bdelete<cr>", desc = "Close current buffer" },
-		},
-	},
 
 	-- Sync-edit html/jsx tags
 	{
@@ -27,17 +19,25 @@ return {
 		opts = {},
 	},
 
-	-- Comment stuff in jsx/tsx correctly
-	{ "JoosepAlviste/nvim-ts-context-commentstring", event = "BufRead" },
-
 	-- Play with delimiters
 	{ "kylechui/nvim-surround", event = "VeryLazy", opts = {} },
 
-	-- Dashboard
-	{ "mhinz/vim-startify", cmd = "Startify" },
+	-- Make native gc comments use the right style in jsx/tsx, vue, etc.
+	{
+		"JoosepAlviste/nvim-ts-context-commentstring",
+		event = { "BufReadPost", "BufNewFile" },
+		config = function()
+			require("ts_context_commentstring").setup({ enable_autocmd = false })
 
-	-- Smart comments
-	{ "numToStr/Comment.nvim", event = { "BufReadPost", "BufNewFile" }, opts = {} },
+			local get_option = vim.filetype.get_option
+			---@diagnostic disable-next-line: duplicate-set-field
+			vim.filetype.get_option = function(filetype, option)
+				return option == "commentstring"
+						and require("ts_context_commentstring.internal").calculate_commentstring()
+					or get_option(filetype, option)
+			end
+		end,
+	},
 
 	-- Better inc/dec using C-a and C-x
 	{

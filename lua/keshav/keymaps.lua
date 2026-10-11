@@ -1,7 +1,5 @@
-local utils = {}
-
 local keymap = vim.keymap.set
-local opts = { noremap = true, silent = true }
+local opts = { silent = true }
 
 local function nmap(key, map)
 	keymap("n", key, map, opts)
@@ -24,8 +22,8 @@ vmap("J", ":m '>+1<CR>gv=gv")
 vmap("K", ":m '<-2<CR>gv=gv")
 
 -- move by line on the screen rather than by line in the file
-keymap({ "n", "x" }, "k", "v:count == 0 ? 'gk' : 'k'", { noremap = true, expr = true, silent = true })
-keymap({ "n", "x" }, "j", "v:count == 0 ? 'gj' : 'j'", { noremap = true, expr = true, silent = true })
+keymap({ "n", "x" }, "k", "v:count == 0 ? 'gk' : 'k'", { expr = true, silent = true })
+keymap({ "n", "x" }, "j", "v:count == 0 ? 'gj' : 'j'", { expr = true, silent = true })
 
 -- Center cursor
 nmap("<C-u>", "<C-u>zz")
@@ -108,12 +106,3 @@ end)
 nmap("]d", function()
 	vim.diagnostic.jump({ count = -1, float = true })
 end)
-
-utils.keymap = keymap
-utils.opts = opts
-utils.nmap = nmap
-utils.imap = imap
-utils.vmap = vmap
-utils.lnmap = lnmap
-
-return utils
