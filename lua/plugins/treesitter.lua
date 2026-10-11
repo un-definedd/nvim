@@ -1,40 +1,60 @@
+local ensure_installed = {
+	"comment",
+	"fish",
+	"gitcommit",
+	"git_config",
+	"gitignore",
+	"hyprlang",
+	"java",
+	"javascript",
+	"json",
+	"lua",
+	"markdown",
+	"markdown_inline",
+	"toml",
+	"typescript",
+	"vimdoc",
+	"yaml",
+}
+
+-- Start highlighting and indentation for a buffer. Returns false if the parser isn't installed.
+local function attach(buf, lang)
+	if not vim.api.nvim_buf_is_valid(buf) or not pcall(vim.treesitter.start, buf, lang) then
+		return false
+	end
+	if vim.treesitter.query.get(lang, "indents") then
+		vim.bo[buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+	end
+	return true
+end
+
 return {
 	{
 		"nvim-treesitter/nvim-treesitter", -- Syntax highlighting and much more
+		branch = "main",
 		build = ":TSUpdate",
 		lazy = false,
 		config = function()
-			require("nvim-treesitter").setup({
-				auto_install = true,
-				highlight = { enable = true },
-				sync_install = false,
-				autopairs = {
-					enable = true,
-				},
-				-- Skip managing the Lua parser; modern Neovim ships it built-in,
-				-- and older nvim-treesitter versions can fail updating it.
-				ignore_install = { "lua" },
-				modules = {},
-				indent = { enable = true },
-				ensure_installed = {
-					"comment",
-					"gitcommit",
-					"git_config",
-					"gitignore",
-					"java",
-					"javascript",
-					"json",
-					"jsonc",
-					"hyprlang",
-					"lua",
-					"markdown",
-					"markdown_inline",
-					"toml",
-					"typescript",
-					"vimdoc",
-					"yaml",
-					"fish",
-				},
+			local ts = require("nvim-treesitter")
+			ts.install(ensure_installed)
+
+			local available = nil
+			vim.api.nvim_create_autocmd("FileType", {
+				group = vim.api.nvim_create_augroup("keshav_treesitter", { clear = true }),
+				callback = function(args)
+					local lang = vim.treesitter.language.get_lang(args.match)
+					if not lang or attach(args.buf, lang) then
+						return
+					end
+
+					-- Install missing parsers on first use
+					available = available or ts.get_available()
+					if vim.list_contains(available, lang) then
+						ts.install(lang):await(vim.schedule_wrap(function()
+							attach(args.buf, lang)
+						end))
+					end
+				end,
 			})
 		end,
 	},

@@ -2,7 +2,7 @@ require("keshav.options")
 
 -- Setup Lazy package manager
 local lazypath = vim.fn.stdpath("data") .. "/lazy/lazy.nvim"
-if not vim.loop.fs_stat(lazypath) then
+if not vim.uv.fs_stat(lazypath) then
 	vim.fn.system({
 		"git",
 		"clone",
@@ -25,12 +25,11 @@ require("lazy").setup("plugins", {
 	},
 	install = {
 		missing = true,
-		colorscheme = { "minimus" },
+		colorscheme = { "gruvbox-material" },
 	},
 	browser = "brave",
 	change_detection = {
-		enable = false,
-		notify = false,
+		enabled = false,
 	},
 	performance = {
 		cache = { enabled = true },
@@ -53,4 +52,4 @@ require("lazy").setup("plugins", {
 require("keshav.keymaps")
 require("keshav.autocmds")
 
-vim.cmd("colorscheme gruvbox-material")
+vim.cmd.colorscheme("gruvbox-material")

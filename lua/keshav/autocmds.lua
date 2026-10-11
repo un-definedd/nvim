@@ -1,83 +1,54 @@
 local function augroup(name)
-	return vim.api.nvim_create_augroup("keshav" .. name, { clear = true })
+	return vim.api.nvim_create_augroup("keshav_" .. name, { clear = true })
 end
 local au = vim.api.nvim_create_autocmd
 
-local reload_group = augroup("reload")
 au("BufWritePost", {
+	group = augroup("reload_tmux"),
 	pattern = { "*tmux.conf" },
-	command = "execute 'silent !tmux source <afile> --silent'",
-	group = reload_group,
-})
-
-au("BufWritePost", {
-	pattern = { ".skhdrc" },
-	command = "!killall -q sxhkd && sxhkd &",
-	group = reload_group,
-})
-
-local ft_group = augroup("filetype")
-au({ "BufRead" }, {
-	pattern = { "*.conf" },
-	callback = function()
-		vim.cmd([[set ft=sh]])
-	end,
-	group = ft_group,
-})
-au({ "BufRead" }, {
-	pattern = { "*.rasi" },
-	callback = function()
-		vim.cmd([[set ft=sass]])
-	end,
-	group = ft_group,
+	command = "silent !tmux source-file <afile>",
 })
 
 -- reduce yank animation
-au({ "TextYankPost" }, {
-	callback = function()
-		vim.highlight.on_yank({ higroup = "Visual", timeout = 40 })
-	end,
+au("TextYankPost", {
 	group = augroup("yank"),
+	callback = function()
+		vim.hl.on_yank({ higroup = "Visual", timeout = 40 })
+	end,
 })
 
 -- set some options
 local opt_group = augroup("opts")
-au("Termopen", {
+au("TermOpen", {
 	desc = "Unclutter terminal",
 	group = opt_group,
-	pattern = { "*" },
 	command = "setlocal nonumber norelativenumber scrolloff=0",
 })
 au("BufEnter", {
-	pattern = { "*" },
-	callback = function()
-		vim.cmd([[set formatoptions-=cro]])
-	end,
+	desc = "Don't continue comments on new lines",
 	group = opt_group,
-})
-
--- Trim extra stuff
-au({ "BufWritePre" }, {
-	group = augroup("remove"),
-	pattern = { "*" },
 	callback = function()
-		vim.cmd([[ %s/\s\+$//e ]]) -- trim trailing whitespace
+		vim.opt_local.formatoptions:remove({ "c", "r", "o" })
 	end,
 })
 
-au("FileType", {
-	pattern = { "yaml" },
-	callback = function()
-		require("ufo").detach()
-		vim.opt_local.foldenable = false
-		vim.wo.foldcolumn = "0"
+-- Trim trailing whitespace, except in markdown where two trailing spaces are a line break
+au("BufWritePre", {
+	group = augroup("trim_whitespace"),
+	callback = function(args)
+		if vim.bo[args.buf].filetype == "markdown" then
+			return
+		end
+		local view = vim.fn.winsaveview()
+		vim.cmd([[keeppatterns %s/\s\+$//e]])
+		vim.fn.winrestview(view)
 	end,
 })
 
--- Disable diagnostics for .conf files
-vim.api.nvim_create_autocmd({ "BufEnter", "BufWinEnter" }, {
-	pattern = { "*.conf" },
-	callback = function(_)
-		vim.diagnostic.enable(false)
-	end,
+-- Open the quickfix window after :grep, :make, etc.
+au("QuickFixCmdPost", {
+	group = augroup("quickfix"),
+	pattern = { "[^l]*" },
+	nested = true,
+	command = "cwindow",
 })

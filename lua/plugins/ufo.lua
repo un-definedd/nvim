@@ -37,9 +37,11 @@ return {
 			require("ufo").setup({
 				fold_virt_text_handler = handler,
 				open_fold_hl_timeout = 0,
-				close_fold_kinds_for_ft = {},
-				enable_get_fold_virt_text = false,
-				preview = {},
+				provider_selector = function(_, filetype)
+					if filetype == "yaml" then
+						return "" -- no folding in yaml
+					end
+				end,
 			})
 		end,
 	},
