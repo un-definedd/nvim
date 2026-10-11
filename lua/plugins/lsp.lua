@@ -1,30 +1,65 @@
+-- name -> executable mason needs to install it (true: no requirement)
+local servers = {
+	bashls = "npm",
+	clangd = "clangd",
+	cssls = "npm",
+	fish_lsp = "npm",
+	gopls = "go",
+	html = "npm",
+	jsonls = "npm",
+	lua_ls = true,
+	pyright = "npm",
+	rust_analyzer = true,
+	svelte = "npm",
+	tailwindcss = "npm",
+	ts_ls = "npm",
+	yamlls = "npm",
+}
+
+if jit.os == "Windows" then
+	servers.bashls = nil
+	servers.powershell_es = true
+end
+
+local tools = {
+	eslint_d = "npm",
+	prettierd = "npm",
+	ruff = true,
+	shellcheck = true,
+	stylua = true,
+}
+
+local function installable(requirements)
+	local names = {}
+	for name, executable in pairs(requirements) do
+		if executable == true or vim.fn.executable(executable) == 1 then
+			table.insert(names, name)
+		end
+	end
+	table.sort(names)
+	return names
+end
+
 return {
 	{
 		"neovim/nvim-lspconfig",
-		ft = {
-			"bash",
-			"c",
-			"cpp",
-			"css",
-			"fish",
-			"go",
-			"html",
-			"java",
-			"javascript",
-			"javascriptreact",
-			"json",
-			"lua",
-			"powershell",
-			"python",
-			"rust",
-			"svelte",
-			"typescript",
-			"typescriptreact",
-			"yaml",
-		},
+		event = { "BufReadPre", "BufNewFile" },
 		cmd = { "LspInfo", "LspStart", "LspStop", "LspRestart" },
 		dependencies = {
-			{ "mason-org/mason.nvim", cmd = "Mason", opts = {} },
+			{
+				"mason-org/mason.nvim",
+				cmd = "Mason",
+				opts = {
+					ui = {
+						border = "none",
+						icons = {
+							package_installed = "",
+							package_pending = "",
+							package_uninstalled = "✗",
+						},
+					},
+				},
+			},
 			"mason-org/mason-lspconfig.nvim",
 			{
 				"folke/lazydev.nvim",
@@ -44,136 +79,20 @@ return {
 			},
 		},
 		config = function()
-			local lsp = require("keshav.lsp")
-
-			local function has_any_executable(executables)
-				for _, exe in ipairs(executables) do
-					if vim.fn.executable(exe) == 1 then
-						return true
-					end
-				end
-				return false
-			end
-
-			local function filter_by_executable(items, executable_map)
-				local filtered = {}
-				for _, name in ipairs(items) do
-					local exes = executable_map[name]
-					if not exes or has_any_executable(exes) then
-						table.insert(filtered, name)
-					end
-				end
-				return filtered
-			end
-
-			require("mason").setup({
-				ui = {
-					border = "none",
-					icons = {
-						package_installed = "",
-						package_pending = "",
-						package_uninstalled = "✗",
-					},
-				},
-				log_level = vim.log.levels.INFO,
-				max_concurrent_installers = 4,
-			})
-
-			local server_executables = {
-				gopls = { "go" },
-				clangd = { "clangd" },
-				bashls = { "node", "npm" },
-				cssls = { "node", "npm" },
-				html = { "node", "npm" },
-				jsonls = { "node", "npm" },
-				pyright = { "node", "npm" },
-				yamlls = { "node", "npm" },
-				ts_ls = { "node", "npm" },
-				svelte = { "node", "npm" },
-				tailwindcss = { "node", "npm" },
-				fish_lsp = { "npm" },
-			}
-
-			local servers = {
-				"bashls",
-				"clangd",
-				"cssls",
-				"gopls",
-				"html",
-				"jsonls",
-				"lua_ls",
-				"pyright",
-				"rust_analyzer",
-				"svelte",
-				"tailwindcss",
-				"ts_ls",
-				"yamlls",
-				"fish_lsp",
-			}
-
-			servers = filter_by_executable(servers, server_executables)
-
-			if jit.os == "Windows" then
-				table.insert(servers, "powershell_es")
-				for index, server in ipairs(servers) do
-					if server == "bashls" then
-						table.remove(servers, index)
-						break
-					end
-				end
-			end
+			local enabled = installable(servers)
 
 			require("mason-lspconfig").setup({
-				ensure_installed = servers,
+				ensure_installed = enabled,
 				automatic_enable = false,
 			})
-
-			for _, server in ipairs(servers) do
-				vim.lsp.config(server, {
-					on_attach = lsp.on_attach,
-					capabilities = lsp.capabilities(),
-				})
-				vim.lsp.enable(server)
-			end
-
-			vim.diagnostic.config({
-				virtual_text = true,
-				signs = {
-					text = {
-						[vim.diagnostic.severity.HINT] = "",
-						[vim.diagnostic.severity.ERROR] = "",
-						[vim.diagnostic.severity.INFO] = "",
-						[vim.diagnostic.severity.WARN] = "",
-					},
-				},
-				update_in_insert = true,
-				underline = true,
-				severity_sort = true,
-				float = {
-					focusable = true,
-					style = "minimal",
-					border = "rounded",
-					source = "if_many",
-					header = "",
-					prefix = "",
-				},
-			})
-
-			local tool_executables = {
-				eslint_d = { "node", "npm" },
-				prettierd = { "node", "npm" },
-			}
-			local tools = {
-				"eslint_d",
-				"prettierd",
-				"ruff",
-				"shellcheck",
-				"stylua",
-			}
-
 			require("mason-tool-installer").setup({
-				ensure_installed = filter_by_executable(tools, tool_executables),
+				ensure_installed = installable(tools),
 			})
+
+			vim.lsp.config("*", {
+				capabilities = require("cmp_nvim_lsp").default_capabilities(),
+			})
+			vim.lsp.enable(enabled)
 		end,
 	},
 }
