@@ -2,7 +2,7 @@
 vim.g.mapleader = " "
 vim.g.maplocalleader = " "
 
-if jit.os == "Windows" then
+if jit.os == "Windows" or vim.o.shell:find("nu$") then
 	require("keshav.windows")
 end
 
@@ -48,7 +48,6 @@ local options = {
 	undofile = true, -- enable persistent undo
 	updatetime = 100, -- faster completion (4000ms default)
 	visualbell = true,
-	wrapmargin = 8,
 	writebackup = false, -- if a file is being edited by another program (or was written to file while editing with another program), it is not allowed to be edited
 }
 

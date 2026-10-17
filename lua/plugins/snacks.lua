@@ -80,23 +80,6 @@ return {
 						},
 					},
 				},
-				actions = {
-					force_quit = function()
-						vim.cmd("qa!")
-					end,
-				},
-				win = {
-					input = {
-						keys = {
-							["<C-q>"] = { "force_quit", mode = { "n", "i" } },
-						},
-					},
-					list = {
-						keys = {
-							["<C-q>"] = "force_quit",
-						},
-					},
-				},
 			},
 		},
 	},

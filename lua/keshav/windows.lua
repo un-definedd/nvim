@@ -1,4 +1,4 @@
--- Use nushell or PowerShell instead of cmd.exe
+-- Use nushell or PowerShell instead of cmd.exe; also loaded wherever nu is the login shell
 local shell
 for _, executable in ipairs({ "nu", "pwsh", "powershell" }) do
 	if vim.fn.executable(executable) == 1 then
@@ -16,7 +16,7 @@ vim.opt.shellquote = ""
 vim.opt.shellxquote = ""
 
 if shell == "nu" then
-	vim.opt.shellcmdflag = "-c"
+	vim.opt.shellcmdflag = "--stdin -c" -- --stdin lets filters like :%!^sort read the lines
 	vim.opt.shellredir = "out+err> %s"
 	vim.opt.shellpipe = "out+err> %s"
 else

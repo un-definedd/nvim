@@ -4,7 +4,6 @@ return {
 		lazy = false, -- needed to replace netrw when opening directories
 		keys = {
 			{ "<leader>e", "<cmd>Oil<cr>", desc = "File explorer" },
-			{ "<leader>-", "<cmd>Oil<cr>", desc = "Open parent directory" },
 		},
 		dependencies = { "nvim-tree/nvim-web-devicons" },
 		config = function()

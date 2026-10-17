@@ -10,7 +10,7 @@ local function lnmap(key, map)
 end
 
 local function vmap(key, map)
-	keymap("v", key, map, opts)
+	keymap("x", key, map, opts) -- not "v": that includes select mode, where snippet placeholders are typed over
 end
 
 local function imap(key, map)
@@ -49,21 +49,22 @@ lnmap("w", ":w<CR>")
 nmap("~", "~h")
 
 -- some shortcuts for copy/paste
-nmap("dp", "ddp")
-nmap("dP", "ddkP")
+nmap("dp", ":m .+1<CR>")
+nmap("dP", ":m .-2<CR>")
 nmap("yp", "yyp")
 nmap("yP", "yyP")
 
 -- paste and delete register stuff
-vmap("p", '"_dP')
+vmap("p", "P")
 vmap("<leader>d", '"_d')
 nmap("Y", "0y$")
 -- Do not copy on x
 nmap("x", '"_x')
 
 -- Increment/decrement
-nmap("+", "<C-a>")
-nmap("-", "<C-x>")
+-- remap so boole.nvim's <C-a>/<C-x> handle these too
+keymap("n", "+", "<C-a>", { remap = true, silent = true })
+keymap("n", "-", "<C-x>", { remap = true, silent = true })
 
 -- set Shift+u as redo
 nmap("<S-u>", "<C-r>")
@@ -80,18 +81,18 @@ vmap(">", ">gv")
 keymap({ "n", "x" }, "gw", "*N", opts)
 
 -- remap ^ and $
-keymap({ "n", "v", "x", "o" }, "gh", "^", opts)
-keymap({ "n", "v", "x", "o" }, "gl", "$", opts)
+keymap({ "n", "x", "o" }, "gh", "^", opts)
+keymap({ "n", "x", "o" }, "gl", "$", opts)
 
 -- quit
-nmap("<C-q>", ":qa!<CR>")
+nmap("<C-q>", ":qa<CR>")
 lnmap("Q", ":q<CR>")
 
 -- Make current file executable
 lnmap("x", ":!chmod +x %<CR>")
 
 -- Sort lines
-vmap("f", ":'<,'>!sort<CR>")
+vmap("f", ":sort<CR>")
 
 lnmap("v", ":vsp<CR>")
 lnmap("V", ":sp<CR>")
