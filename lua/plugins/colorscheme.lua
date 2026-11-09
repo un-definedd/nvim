@@ -1,5 +1,5 @@
 return {
-	{ "nvim-mini/mini.base16" },
+	{ "omacom/aether.nvim", branch = "v3" },
 	{ "sainnhe/gruvbox-material" },
 
 	{
