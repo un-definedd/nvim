@@ -9,4 +9,7 @@ require("aether").load({
 	name = "wallust",
 	transparent = vim.g.transparent_enabled ~= false,
 	colors = theme.colors,
+	on_colors = function(c)
+		c.border = theme.border or c.border
+	end,
 })
