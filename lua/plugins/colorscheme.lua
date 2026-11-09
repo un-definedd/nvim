@@ -1,9 +1,6 @@
 return {
-	{
-		"sainnhe/gruvbox-material",
-		lazy = false,
-		priority = 1000,
-	},
+	{ "nvim-mini/mini.base16" },
+	{ "sainnhe/gruvbox-material" },
 
 	{
 		"NvChad/nvim-colorizer.lua",

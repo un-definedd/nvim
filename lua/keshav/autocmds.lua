@@ -52,3 +52,19 @@ au("QuickFixCmdPost", {
 	nested = true,
 	command = "cwindow",
 })
+
+local wallust_dir = vim.fn.expand("~/.cache/wallust")
+local wallust_watch = vim.uv.new_fs_event()
+local wallust_timer = vim.uv.new_timer()
+if wallust_watch and wallust_timer and vim.uv.fs_stat(wallust_dir) then
+	wallust_watch:start(wallust_dir, {}, function(_, file)
+		if file ~= "nvim.lua" then
+			return
+		end
+		wallust_timer:start(50, 0, vim.schedule_wrap(function()
+			if vim.g.colors_name == "wallust" then
+				vim.cmd.colorscheme("wallust")
+			end
+		end))
+	end)
+end
