@@ -67,8 +67,76 @@ if #env.runtimes > 0 then
 	end, env.runtimes)
 	gradle_settings.arguments = {
 		"-Porg.gradle.java.installations.paths=" .. table.concat(jdk_paths, ","),
+		"-Porg.gradle.java.installations.auto-detect=true",
 	}
 end
+
+local java_settings = {
+	java = {
+		eclipse = { downloadSources = true },
+		maven = { downloadSources = true },
+		autobuild = { enabled = true },
+		signatureHelp = { enabled = true },
+		contentProvider = { preferred = "fernflower" },
+		implementationsCodeLens = { enabled = false },
+		referencesCodeLens = { enabled = false },
+		references = { includeDecompiledSources = true },
+		inlayHints = { parameterNames = { enabled = "literals" } },
+		configuration = {
+			updateBuildConfiguration = "interactive",
+			runtimes = env.runtimes,
+		},
+		import = {
+			gradle = gradle_settings,
+			maven = { enabled = true },
+			exclusions = {
+				"**/node_modules/**",
+				"**/.metadata/**",
+				"**/archetype-resources/**",
+				"**/META-INF/maven/**",
+				"**/.gradle/**",
+				"**/.git/**",
+			},
+		},
+		completion = {
+			favoriteStaticMembers = {
+				"org.junit.jupiter.api.Assertions.*",
+				"org.junit.Assert.*",
+				"org.mockito.Mockito.*",
+				"org.assertj.core.api.Assertions.*",
+				"java.util.Objects.requireNonNull",
+				"java.util.Objects.requireNonNullElse",
+				"java.util.Collections.*",
+			},
+			filteredTypes = {
+				"com.sun.*",
+				"io.micrometer.shaded.*",
+				"java.awt.*",
+				"jdk.*",
+				"sun.*",
+				"org.graalvm.*",
+			},
+			importOrder = {
+				"java",
+				"javax",
+				"com",
+				"org",
+			},
+		},
+		sources = {
+			organizeImports = {
+				starThreshold = 9999,
+				staticStarThreshold = 9999,
+			},
+		},
+		codeGeneration = {
+			toString = {
+				template = "${object.className}{${member.name()}=${member.value}, ${otherMembers}}",
+			},
+			useBlocks = true,
+		},
+	},
+}
 
 local config = {
 	cmd = cmd,
@@ -76,74 +144,10 @@ local config = {
 	capabilities = capabilities,
 	init_options = {
 		bundles = {},
+		settings = java_settings,
 		extendedClientCapabilities = extended_capabilities,
 	},
-	settings = {
-		java = {
-			eclipse = { downloadSources = true },
-			maven = { downloadSources = true },
-			autobuild = { enabled = true },
-			signatureHelp = { enabled = true },
-			contentProvider = { preferred = "fernflower" },
-			implementationsCodeLens = { enabled = false },
-			referencesCodeLens = { enabled = false },
-			references = { includeDecompiledSources = true },
-			inlayHints = { parameterNames = { enabled = "literals" } },
-			configuration = {
-				updateBuildConfiguration = "interactive",
-				runtimes = env.runtimes,
-			},
-			import = {
-				gradle = gradle_settings,
-				maven = { enabled = true },
-				exclusions = {
-					"**/node_modules/**",
-					"**/.metadata/**",
-					"**/archetype-resources/**",
-					"**/META-INF/maven/**",
-					"**/.gradle/**",
-					"**/.git/**",
-				},
-			},
-			completion = {
-				favoriteStaticMembers = {
-					"org.junit.jupiter.api.Assertions.*",
-					"org.junit.Assert.*",
-					"org.mockito.Mockito.*",
-					"org.assertj.core.api.Assertions.*",
-					"java.util.Objects.requireNonNull",
-					"java.util.Objects.requireNonNullElse",
-					"java.util.Collections.*",
-				},
-				filteredTypes = {
-					"com.sun.*",
-					"io.micrometer.shaded.*",
-					"java.awt.*",
-					"jdk.*",
-					"sun.*",
-					"org.graalvm.*",
-				},
-				importOrder = {
-					"java",
-					"javax",
-					"com",
-					"org",
-				},
-			},
-			sources = {
-				organizeImports = {
-					starThreshold = 9999,
-					staticStarThreshold = 9999,
-				},
-			},
-			codeGeneration = {
-				toString = {
-					template = "${object.className}{${member.name()}=${member.value}, ${otherMembers}}",
-				},
-				useBlocks = true,
-			},
-		},
-	},
+	settings = java_settings,
 	on_attach = function(_, bufnr)
 		local function map(mode, lhs, rhs, desc)
 			vim.keymap.set(mode, lhs, rhs, { buffer = bufnr, desc = desc, silent = true })
