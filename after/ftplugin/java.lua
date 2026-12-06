@@ -61,6 +61,14 @@ local gradle_settings = {
 if env.project_java_home then
 	gradle_settings.java = { home = env.project_java_home }
 end
+if #env.runtimes > 0 then
+	local jdk_paths = vim.tbl_map(function(r)
+		return r.path
+	end, env.runtimes)
+	gradle_settings.arguments = {
+		"-Porg.gradle.java.installations.paths=" .. table.concat(jdk_paths, ","),
+	}
+end
 
 local config = {
 	cmd = cmd,
@@ -93,7 +101,6 @@ local config = {
 					"**/.metadata/**",
 					"**/archetype-resources/**",
 					"**/META-INF/maven/**",
-					"**/build/**",
 					"**/.gradle/**",
 					"**/.git/**",
 				},
