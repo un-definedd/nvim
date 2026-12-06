@@ -143,7 +143,7 @@ local config = {
 	root_dir = root_dir,
 	capabilities = capabilities,
 	init_options = {
-		bundles = {},
+		bundles = env.bundles,
 		settings = java_settings,
 		extendedClientCapabilities = extended_capabilities,
 	},
@@ -166,10 +166,17 @@ local config = {
 		map("x", "<leader>jm", function()
 			jdtls.extract_method(true)
 		end, "Java extract method")
+		if env.has_debug and env.has_test then
+			map("n", "<leader>jt", jdtls.test_class, "Java test class")
+			map("n", "<leader>jn", jdtls.test_nearest_method, "Java test nearest method")
+		end
+		if env.is_spring then
+			map("n", "<leader>js", "<cmd>SpringBoot<cr>", "Spring Boot symbols")
+		end
 		map("n", "<leader>ji", function()
 			vim.notify(
 				string.format(
-					"Root: %s\nProject JDK: %s\nServer JVM: %s\nRuntimes: %s",
+					"Root: %s\nProject JDK: %s\nServer JVM: %s\nRuntimes: %s\nBundles: debug=%s test=%s spring=%s (%d jars)",
 					env.root_dir,
 					env.project_java_home or "default",
 					env.server_java,
@@ -178,7 +185,11 @@ local config = {
 							return r.name .. (r.default and " *" or "")
 						end, env.runtimes),
 						", "
-					)
+					),
+					tostring(env.has_debug),
+					tostring(env.has_test),
+					tostring(env.is_spring),
+					#env.bundles
 				),
 				vim.log.levels.INFO,
 				{ title = "Java Environment" }
@@ -187,4 +198,6 @@ local config = {
 	end,
 }
 
-jdtls.start_or_attach(config)
+jdtls.start_or_attach(config, {
+	dap = env.has_debug and { hotcodereplace = "auto" } or nil,
+})

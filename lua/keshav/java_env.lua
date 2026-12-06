@@ -265,6 +265,82 @@ function M.find_root(bufnr)
 	return (name ~= "" and vim.fs.dirname(name)) or vim.fn.getcwd()
 end
 
+local function glob_jars(pattern)
+	local matches = vim.fn.glob(pattern, true, true)
+	if type(matches) ~= "table" then
+		return {}
+	end
+	return matches
+end
+
+local function collect_bundles(mason_root, root_dir)
+	local bundles = {}
+	local has_debug = false
+	local has_test = false
+
+	-- 1. java-debug-adapter (required for DAP + java-test)
+	local debug_jars = {}
+	for _, pattern in ipairs({
+		mason_root .. "/share/java-debug-adapter/com.microsoft.java.debug.plugin*.jar",
+		mason_root .. "/packages/java-debug-adapter/extension/server/com.microsoft.java.debug.plugin*.jar",
+	}) do
+		debug_jars = glob_jars(pattern)
+		if #debug_jars > 0 then
+			break
+		end
+	end
+	if #debug_jars > 0 then
+		has_debug = true
+		table.insert(bundles, debug_jars[1])
+	end
+
+	-- 2. java-test (JUnit / TestNG runner at cursor)
+	local excluded_test_jars = {
+		["com.microsoft.java.test.runner-jar-with-dependencies.jar"] = true,
+		["jacocoagent.jar"] = true,
+	}
+	local test_jars = {}
+	for _, pattern in ipairs({
+		mason_root .. "/share/java-test/*.jar",
+		mason_root .. "/packages/java-test/extension/server/*.jar",
+	}) do
+		test_jars = glob_jars(pattern)
+		if #test_jars > 0 then
+			break
+		end
+	end
+	for _, jar in ipairs(test_jars) do
+		if not excluded_test_jars[vim.fs.basename(jar)] then
+			has_test = true
+			table.insert(bundles, jar)
+		end
+	end
+
+	-- 3. Spring Boot jdtls extension jars (only in Spring Boot projects)
+	local is_spring = false
+	local ok_sb_util, sb_util = pcall(require, "spring_boot.util")
+	if ok_sb_util and sb_util.has_spring_boot_dependency then
+		local ok_check, detected = pcall(sb_util.has_spring_boot_dependency, root_dir)
+		is_spring = ok_check and detected == true
+	end
+	if is_spring then
+		local ok_sb, spring_boot = pcall(require, "spring_boot")
+		if ok_sb and spring_boot.java_extensions then
+			local ok_ext, exts = pcall(spring_boot.java_extensions)
+			if ok_ext and type(exts) == "table" then
+				vim.list_extend(bundles, exts)
+			end
+		end
+	end
+
+	return bundles, has_debug, has_test, is_spring
+end
+
+function M.server_java_bin()
+	local bin = M.server_java(M.discover_jdks())
+	return bin
+end
+
 --- Resolve all jdtls environment details for `root_dir` (cached).
 function M.resolve(root_dir)
 	if root_cache[root_dir] then
@@ -357,6 +433,8 @@ function M.resolve(root_dir)
 		end
 	end
 
+	local bundles, has_debug, has_test, is_spring = collect_bundles(mason_root, root_dir)
+
 	local resolved = {
 		root_dir = root_dir,
 		jdtls_bin = jdtls_bin,
@@ -366,6 +444,10 @@ function M.resolve(root_dir)
 		runtimes = runtimes,
 		workspace_dir = workspace_dir,
 		lombok_jar = lombok_jar,
+		bundles = bundles,
+		has_debug = has_debug,
+		has_test = has_test,
+		is_spring = is_spring,
 	}
 
 	root_cache[root_dir] = resolved

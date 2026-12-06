@@ -23,11 +23,14 @@ end
 
 local tools = {
 	eslint_d = "npm",
+	["java-debug-adapter"] = "java",
+	["java-test"] = "java",
 	jdtls = "java",
 	prettierd = "npm",
 	ruff = true,
 	shellcheck = true,
 	stylua = true,
+	["vscode-spring-boot-tools"] = "java",
 }
 
 local function installable(requirements)
