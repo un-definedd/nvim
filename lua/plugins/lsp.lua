@@ -88,6 +88,9 @@ return {
 			require("mason-tool-installer").setup({
 				ensure_installed = installable(tools),
 			})
+			if vim.v.vim_did_enter == 1 then
+				require("mason-tool-installer").run_on_start()
+			end
 
 			vim.lsp.config("*", {
 				capabilities = require("cmp_nvim_lsp").default_capabilities(),

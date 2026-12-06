@@ -123,25 +123,25 @@ function M.discover_jdks()
 	return jdks
 end
 
---- Pick the JVM that runs jdtls itself (modern jdtls requires Java 21+).
+--- Pick the JVM that runs jdtls itself (Eclipse 2026+ / jdtls requires Java 25+).
 function M.server_java(jdks)
-	local best_21 = nil
-	local best_ge_21 = nil
+	local best_25 = nil
+	local best_ge_25 = nil
 	local highest = nil
 
 	for _, jdk in ipairs(jdks) do
 		if not highest or jdk.major > highest.major then
 			highest = jdk
 		end
-		if jdk.major == 21 and not best_21 then
-			best_21 = jdk
+		if jdk.major == 25 and not best_25 then
+			best_25 = jdk
 		end
-		if jdk.major >= 21 and (not best_ge_21 or jdk.major < best_ge_21.major) then
-			best_ge_21 = jdk
+		if jdk.major >= 25 and (not best_ge_25 or jdk.major < best_ge_25.major) then
+			best_ge_25 = jdk
 		end
 	end
 
-	local chosen = best_21 or best_ge_21
+	local chosen = best_25 or best_ge_25
 	if chosen then
 		return chosen.path .. "/bin/java", chosen.major
 	end
@@ -150,7 +150,7 @@ function M.server_java(jdks)
 		warned_old_server_jdk = true
 		vim.schedule(function()
 			vim.notify(
-				"jdtls requires Java 21+ to run the language server (project can still target Java 11/17). Install with: mise install java@temurin-21",
+				"jdtls requires Java 25+ to run the language server (project can still target Java 11/17/21). Install with: mise install java@temurin-25",
 				vim.log.levels.WARN
 			)
 		end)
