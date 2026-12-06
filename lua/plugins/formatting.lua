@@ -31,8 +31,13 @@ return {
 		},
 		default_format_opts = {
 			lsp_format = "fallback",
-			timeout_ms = 1000,
+			timeout_ms = 2000,
 		},
-		format_on_save = true,
+		format_on_save = function(bufnr)
+			if vim.bo[bufnr].filetype == "java" then
+				return
+			end
+			return {}
+		end,
 	},
 }

@@ -31,6 +31,9 @@ require("lazy").setup("plugins", {
 	change_detection = {
 		enabled = false,
 	},
+	rocks = {
+		enabled = false,
+	},
 	performance = {
 		cache = { enabled = true },
 		reset_packpath = true,

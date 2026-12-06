@@ -4,7 +4,12 @@ local function lsp_clients()
 		table.insert(names, client.name)
 	end
 	table.sort(names)
-	return table.concat(names, ",")
+	local label = table.concat(names, ",")
+	if vim.b.java_jdk_major then
+		local jdk = "jdk" .. tostring(vim.b.java_jdk_major)
+		return label ~= "" and (label .. " " .. jdk) or jdk
+	end
+	return label
 end
 
 return {

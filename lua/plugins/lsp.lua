@@ -23,6 +23,7 @@ end
 
 local tools = {
 	eslint_d = "npm",
+	jdtls = "java",
 	prettierd = "npm",
 	ruff = true,
 	shellcheck = true,
