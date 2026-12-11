@@ -14,7 +14,7 @@ vim.api.nvim_create_autocmd("LspAttach", {
 		map("<leader>ca", vim.lsp.buf.code_action, "LSP code action")
 		map("gd", vim.lsp.buf.definition, "LSP definition")
 		map("gD", vim.lsp.buf.declaration, "LSP declaration")
-		map("gI", vim.lsp.buf.implementation, "LSP implementation")
+		map("gi", vim.lsp.buf.implementation, "LSP implementation")
 		map("<leader>D", vim.lsp.buf.type_definition, "LSP type definition")
 		map("gr", function()
 			Snacks.picker.lsp_references()
