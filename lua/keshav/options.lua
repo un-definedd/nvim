@@ -1,12 +1,8 @@
 -- Assign leader key to space
 vim.g.mapleader = " "
-
--- Rex forwards OSC 52 clipboard writes from remote panes to its client.
--- WSL remote sessions do not expose a local clipboard provider to Neovim.
-if vim.env.TERM == "xterm-rex" then
-	vim.g.clipboard = "osc52"
-end
 vim.g.maplocalleader = " "
+
+require("keshav.clipboard")
 
 if jit.os == "Windows" or vim.o.shell:find("nu$") then
 	require("keshav.windows")
