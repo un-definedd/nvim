@@ -54,6 +54,7 @@ require("lazy").setup("plugins", {
 
 require("keshav.keymaps")
 require("keshav.lsp")
+require("keshav.python_env").setup()
 require("keshav.autocmds")
 
 vim.cmd.colorscheme("wallust")

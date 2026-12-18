@@ -98,6 +98,8 @@ return {
 			vim.lsp.config("*", {
 				capabilities = require("cmp_nvim_lsp").default_capabilities(),
 			})
+			-- Per-project venv / mise interpreter for ty
+			vim.lsp.config("ty", require("keshav.python_env").ty_config())
 			vim.lsp.enable(enabled)
 		end,
 	},
