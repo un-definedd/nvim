@@ -14,6 +14,8 @@ local ensure_installed = {
 	"markdown",
 	"markdown_inline",
 	"properties",
+	"python",
+	"regex",
 	"toml",
 	"typescript",
 	"vimdoc",

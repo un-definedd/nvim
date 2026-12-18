@@ -8,11 +8,12 @@ local servers = {
 	html = "npm",
 	jsonls = "npm",
 	lua_ls = true,
-	pyright = "npm",
+	ruff = true,
 	rust_analyzer = true,
 	svelte = "npm",
 	tailwindcss = "npm",
 	ts_ls = "npm",
+	ty = "python3",
 	yamlls = "npm",
 }
 
@@ -27,7 +28,6 @@ local tools = {
 	["java-test"] = "java",
 	jdtls = "java",
 	prettierd = "npm",
-	ruff = true,
 	shellcheck = true,
 	stylua = true,
 	["vscode-spring-boot-tools"] = "java",
