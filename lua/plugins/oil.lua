@@ -3,7 +3,7 @@ return {
 		"stevearc/oil.nvim",
 		lazy = false, -- needed to replace netrw when opening directories
 		keys = {
-			{ "<leader>e", "<cmd>Oil<cr>", desc = "File explorer" },
+			{ "<leader>E", "<cmd>Oil<cr>", desc = "Open Oil" },
 		},
 		dependencies = { "nvim-tree/nvim-web-devicons" },
 		config = function()
